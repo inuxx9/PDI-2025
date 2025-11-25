@@ -1,0 +1,20 @@
+# Ignorar entornos virtuales
+.venv/
+venv/
+env/
+
+# Ignorar base de datos local de SQLite
+db.sqlite3
+
+# Archivos de caché
+__pycache__/
+*.pyc
+
+# Archivos específicos de Django
+/static/
+/media/
+
+# Logs y archivos de IDE
+*.log
+.DS_Store
+.idea/

@@ -1,0 +1,173 @@
+Manual de Implementación: Proyecto Biblioteca Local con Django
+Objetivo
+El objetivo de este manual es guiar al usuario a través de la instalación, configuración y desarrollo inicial de un proyecto Django que cumpla con el requisito del Trabajo Práctico: acceder al sitio de administración y visualizar los modelos Authors, Book instances, Books y Genres.
+
+1. Configuración Inicial del Entorno (Windows) 🖥️
+1.1. Instalar y Configurar Python (Corrigiendo el PATH)
+Este es el paso más crucial. Si el comando python no funciona en la terminal, debe reinstalar.
+
+Instalación: Descargue Python desde el sitio oficial.
+
+PATH CRÍTICO: Durante la instalación, debe marcar la casilla "Add python.exe to PATH" en la primera pantalla del instalador.
+
+Verificación: Cierre y vuelva a abrir su terminal (PowerShell o CMD).
+
+Bash
+
+python --version
+Si el comando muestra la versión, continúe.
+
+1.2. Crear y Activar el Entorno Virtual (venv)
+El entorno virtual aísla las librerías de su proyecto.
+
+Crear Carpeta Base: Cree un directorio para todo el proyecto.
+
+Bash
+
+PS C:\> mkdir proyecto_biblioteca
+PS C:\> cd proyecto_biblioteca
+Crear Entorno Virtual:
+
+Bash
+
+python -m venv .venv
+Activar Entorno (PowerShell/CMD):
+
+Bash
+
+.\.venv\Scripts\activate
+Su terminal debe mostrar el prefijo (.venv) indicando que está activo.
+
+1.3. Instalar Django
+Instale el framework dentro del entorno virtual activo.
+
+Bash
+
+(.venv) PS C:\...\proyecto_biblioteca> pip install Django
+2. Estructura del Proyecto y Aplicación 📂
+Crear Proyecto Principal (locallibrary):
+
+Bash
+
+django-admin startproject locallibrary
+Entrar al Directorio del Proyecto: (Donde está manage.py)
+
+Bash
+
+cd locallibrary
+Crear la Aplicación (catalog):
+
+Bash
+
+python manage.py startapp catalog
+3. Modificación de Archivos Clave
+Modifique los siguientes archivos ubicados en las respectivas rutas:
+
+3.1. locallibrary/settings.py
+Registre la aplicación catalog en la lista INSTALLED_APPS.
+
+Python
+
+# ... (líneas anteriores)
+INSTALLED_APPS = [
+    # ... (apps de Django por defecto)
+    'django.contrib.staticfiles',
+    # NUEVA LÍNEA:
+    'catalog', 
+]
+# ... (líneas posteriores)
+3.2. locallibrary/urls.py
+Configure las rutas del administrador y de la aplicación catalog. Reemplace el contenido original.
+
+Python
+
+# locallibrary/urls.py
+
+from django.contrib import admin
+from django.urls import path, include
+from django.views.generic import RedirectView # Importar para redirección
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('catalog/', include('catalog.urls')), # Incluye las rutas de la app catalog
+    path('', RedirectView.as_view(url='catalog/', permanent=True)), # Redirecciona la raíz
+]
+3.3. catalog/urls.py (Solución de Error)
+Debe crear este archivo manualmente dentro de la carpeta catalog/ para que la línea include('catalog.urls') no genere el error ModuleNotFoundError.
+
+Python
+
+# catalog/urls.py
+
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    # Se deja vacío por ahora, pero es necesario que el archivo exista.
+]
+3.4. catalog/models.py
+Defina los cuatro modelos del TP (Author, Genre, Book, BookInstance).
+
+Python
+
+# catalog/models.py
+from django.db import models
+
+class Author(models.Model):
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    # ... definir más campos ...
+
+class Genre(models.Model):
+    name = models.CharField(max_length=200)
+
+class Book(models.Model):
+    # ... definir campos y relaciones ...
+    pass
+
+class BookInstance(models.Model):
+    # ... definir campos y relaciones ...
+    pass
+3.5. catalog/admin.py
+Registre los modelos para que aparezcan en la interfaz del administrador.
+
+Python
+
+# catalog/admin.py
+
+from django.contrib import admin
+from .models import Author, Genre, Book, BookInstance # Importar todos
+
+admin.site.register(Author)
+admin.site.register(Genre)
+admin.site.register(Book)
+admin.site.register(BookInstance)
+4. Finalización y Verificación ✅
+Asegúrese de estar en el directorio locallibrary/ con el entorno virtual activado.
+
+4.1. Aplicar Migraciones
+Generar Migraciones: (Ahora funcionará, ya que creamos catalog/urls.py)
+
+Bash
+
+python manage.py makemigrations catalog
+Aplicar Migraciones:
+
+Bash
+
+python manage.py migrate
+4.2. Crear Superusuario
+Genere las credenciales de administrador.
+
+Bash
+
+python manage.py createsuperuser
+4.3. Iniciar Servidor y Acceder
+Iniciar Servidor:
+
+Bash
+
+python manage.py runserver
+Acceder: Abra su navegador y diríjase a: http://127.0.0.1:8000/admin
+
+Resultado: Inicie sesión. La pantalla de administración mostrará la sección CATALOG con los 4 modelos, completando el TP.
